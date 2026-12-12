@@ -166,17 +166,85 @@
 <script src="snapshot.js"></script>
 <script>
 (function(){
+  const english = new URLSearchParams(window.location.search).get('lang') === 'en';
+  const t = (fr, en) => english ? en : fr;
+  const labels = {
+    "Taux & Politique BCE": "ECB rates & policy",
+    "Signaux avancés (alerte précoce)": "Leading indicators",
+    "Stress systémique & liquidité": "Systemic stress & liquidity",
+    "Souverain & spreads": "Sovereign debt & spreads",
+    "Inflation": "Inflation",
+    "Marché du travail": "Labour market",
+    "Crédit & banques": "Credit & banks",
+    "Activité réelle & conso": "Activity & consumption",
+    "Corporate & marchés": "Corporate & markets",
+    "Immobilier": "Property",
+    "Taux dépôt BCE (DFR)": "ECB deposit facility rate",
+    "Taux refi principal (MRO)": "Main refinancing rate",
+    "€STR (taux court)": "€STR (short-term rate)",
+    "Euribor 3M": "3M Euribor",
+    "EUR/USD": "EUR/USD",
+    "M1 réel (M1 − inflation)": "Real M1 (M1 − inflation)",
+    "Croissance M3": "M3 growth",
+    "Pente courbe 10Y−3M": "10Y–3M yield spread",
+    "Anticipations d'emploi (EEI)": "Employment expectations (EEI)",
+    "New CISS (stress systémique)": "New CISS (systemic stress)",
+    "New SovCISS (stress souverain)": "New SovCISS (sovereign stress)",
+    "CISS sous-indice obligataire": "CISS bond subindex",
+    "Bund 10Y (DE)": "10Y German Bund",
+    "OAT 10Y (FR)": "10Y French OAT",
+    "BTP 10Y (IT)": "10Y Italian BTP",
+    "Bono 10Y (ES)": "10Y Spanish Bono",
+    "Spread BTP-Bund": "BTP–Bund spread",
+    "Spread OAT-Bund": "OAT–Bund spread",
+    "HICP YoY (zone euro)": "Euro area HICP YoY",
+    "HICP core YoY": "Core HICP YoY",
+    "Prix production industrielle YoY": "Industrial producer prices YoY",
+    "Chômage zone euro": "Euro area unemployment",
+    "Chômage des jeunes (15-24)": "Youth unemployment (15–24)",
+    "Crédit aux ménages (taux croissance an.)": "Household lending growth YoY",
+    "Crédit aux entreprises (taux croissance an.)": "Corporate lending growth YoY",
+    "Production industrielle YoY": "Industrial production YoY",
+    "Ventes de détail YoY": "Retail sales YoY",
+    "Confiance des consommateurs": "Consumer confidence",
+    "Sentiment économique (ESI)": "Economic sentiment (ESI)",
+    "EuroStoxx large (niveau)": "Broad EURO STOXX level",
+    "EURO STOXX 50 (niveau)": "EURO STOXX 50 level",
+    "Prix immobilier YoY": "House prices YoY",
+    "Zone euro · composition courante": "Euro area · current membership",
+    "Zone euro · composition courante (EA21 depuis 2026)": "Euro area · current membership (EA21 since 2026)",
+    "pb": "bp",
+    "Neutre": "Neutral",
+    "Indéterminé": "Undetermined",
+    "Risk-Off / Stress élevé": "Risk-off / High stress",
+    "Prudence / Récession Watch": "Caution / Recession watch",
+    "Tension": "Elevated",
+    "Alerte": "Alert",
+    "Indisponible": "Unavailable"
+  };
+  const label = key => english && Object.hasOwn(labels, key) ? labels[key] : key;
+  if (english && document.documentElement) {
+    document.documentElement.lang = 'en';
+    document.querySelector('meta[name="description"]').content = 'Euro area indicators from the ECB, Eurostat and DG ECFIN, with dates, sources and methodology.';
+    document.querySelector('.skip-link').textContent = 'Skip to dashboard';
+    document.querySelector('.brand-tag strong').textContent = 'Understand the forces';
+    document.querySelector('.brand-tag').lastChild.textContent = 'behind the headlines';
+    document.querySelector('.masthead .home-link').firstChild.textContent = 'Back to l0g.fr ';
+    document.querySelector('.masthead .brand').setAttribute('aria-label','l0g home');
+    document.querySelectorAll('.masthead a').forEach(node => node.href = 'https://l0g.fr/en/');
+  }
+
   const S = window.SNAPSHOT;
   const app = document.getElementById('app');
-  if(!S){ app.innerHTML = "<h1 class='title'>Euro Macro Risk</h1><p class='quality-banner' role='status'>L’instantané est indisponible. Vous pouvez consulter les <a href='https://l0g.fr/maintenant/'>signaux et leurs dates sur l0g.fr</a>.</p>"; return; }
+  if(!S){ app.innerHTML = t("<h1 class='title'>Euro Macro Risk</h1><p class='quality-banner' role='status'>L’instantané est indisponible. Vous pouvez consulter les <a href='https://l0g.fr/maintenant/'>signaux et leurs dates sur l0g.fr</a>.</p>", "<h1 class='title'>Euro Macro Risk</h1><p class='quality-banner' role='status'>The snapshot is unavailable. See the <a href='https://l0g.fr/en/now/'>indicators and dates on l0g.fr</a>.</p>"); return; }
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function fmt(v){
     if(v===null||v===undefined) return 'n/a';
     const a=Math.abs(v);
-    if(a>=1000) return v.toLocaleString('fr-FR',{maximumFractionDigits:0});
-    if(a>=1)    return v.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
-    return v.toLocaleString('fr-FR',{minimumFractionDigits:3,maximumFractionDigits:3});
+    if(a>=1000) return v.toLocaleString(t('fr-FR','en-GB'),{maximumFractionDigits:0});
+    if(a>=1)    return v.toLocaleString(t('fr-FR','en-GB'),{minimumFractionDigits:2,maximumFractionDigits:2});
+    return v.toLocaleString(t('fr-FR','en-GB'),{minimumFractionDigits:3,maximumFractionDigits:3});
   }
   const params = new URLSearchParams(window.location.search);
   const view = ['faq','help','aide'].includes((params.get('view')||'').toLowerCase()) ? 'faq' : 'radar';
@@ -185,11 +253,11 @@
     const age = (Date.now()-Date.parse(S.generated_at))/3600000;
     let message = '';
     if(!Number.isFinite(age) || age < -5/60){
-      message = "Date de mise à jour invalide : fraîcheur non vérifiable.";
+      message = t("Date de mise à jour invalide : fraîcheur non vérifiable.", "Invalid update time. Data freshness is unknown.");
     } else if(age > 36){
-      message = "Instantané périmé (plus de 36 h). Les scores ci-dessous sont historiques, pas un état courant.";
+      message = t("Instantané périmé (plus de 36 h). Les scores ci-dessous sont historiques, pas un état courant.", "Stale snapshot (over 36 hours old). The scores below are historical.");
     } else if(age > 26){
-      message = "Mise à jour quotidienne en retard (plus de 26 h). Le dernier instantané reste affiché ; son état de collecte ne décrit pas le service actuel.";
+      message = t("Mise à jour quotidienne en retard (plus de 26 h). Le dernier instantané reste affiché ; son état de collecte ne décrit pas le service actuel.", "The daily update is over 26 hours old. Collection status refers to the last snapshot and may have changed.");
     }
     const banner = document.getElementById('snapshot-freshness');
     banner.textContent = message;
@@ -207,38 +275,39 @@
     const radar = view === 'radar' ? 'active' : '';
     const faq = view === 'faq' ? 'active' : '';
     return "<div class='tape'>"+
-      "<nav class='top-nav' aria-label='Navigation Euro Macro'>"+
-        "<a class='nav-link "+radar+"'"+(radar?" aria-current='page'":"")+" href='?'>Radar Euro</a>"+
-        "<a class='nav-link "+faq+"'"+(faq?" aria-current='page'":"")+" href='?view=faq'>Aide / FAQ</a>"+
+      t("<nav class='top-nav' aria-label='Navigation Euro Macro'>", "<nav class='top-nav' aria-label='Euro Macro navigation'>")+
+        "<a class='nav-link "+radar+"'"+(radar?" aria-current='page'":"")+t(" href='?'>Radar Euro</a>", " href='?lang=en'>Euro radar</a>")+
+        "<a class='nav-link "+faq+"'"+(faq?" aria-current='page'":"")+t(" href='?view=faq'>Aide / FAQ</a>", " href='?view=faq&amp;lang=en'>Help / FAQ</a>")+
+        "<a class='nav-link' href='?view="+view+"&amp;lang="+t('en','fr')+"' hreflang='"+t('en','fr')+"'>"+t('English','Français')+"</a>"+
       "</nav>"+
     "</div><div id='snapshot-freshness' class='quality-banner' role='status' hidden></div>";
   }
 
   function footer(){
     return "<footer class='site-footer'><div class='footer-top'>"+
-      "<a class='brand' href='https://l0g.fr/' aria-label='l0g, accueil'><span class='brand-mark' aria-hidden='true'>l<span class='brand-zero'>0</span>g<span class='brand-cursor'>_</span></span></a>"+
-      "<nav class='footer-nav' aria-label='Explorer l0g'>"+
-        "<a href='https://l0g.fr/'>Analyses l0g.fr ↗</a>"+
-        "<a href='https://l0g.fr/maintenant/#signal-eu'>Tous les signaux</a>"+
-        "<a href='https://l0g.fr/methodologie/'>Méthodologie l0g</a>"+
-      "</nav></div><p class='footer-note'>Euro Macro Risk · un outil de l0g · sources publiques, dates et limites visibles.<br>Information uniquement, aucun conseil d’investissement. MIT License · révision "+esc((S.source_sha||'n/a').slice(0,12))+"</p></footer>";
+      t("<a class='brand' href='https://l0g.fr/' aria-label='l0g, accueil'><span class='brand-mark' aria-hidden='true'>l<span class='brand-zero'>0</span>g<span class='brand-cursor'>_</span></span></a>", "<a class='brand' href='https://l0g.fr/en/' aria-label='l0g home'><span class='brand-mark' aria-hidden='true'>l<span class='brand-zero'>0</span>g<span class='brand-cursor'>_</span></span></a>")+
+      t("<nav class='footer-nav' aria-label='Explorer l0g'>", "<nav class='footer-nav' aria-label='Explore l0g'>")+
+        t("<a href='https://l0g.fr/'>Analyses l0g.fr ↗</a>", "<a href='https://l0g.fr/en/'>l0g.fr analysis ↗</a>")+
+        t("<a href='https://l0g.fr/maintenant/#signal-eu'>Tous les signaux</a>", "<a href='https://l0g.fr/en/now/#signal-eu'>All indicators</a>")+
+        t("<a href='https://l0g.fr/methodologie/'>Méthodologie l0g</a>", "<a href='https://l0g.fr/en/methodology/'>l0g methodology</a>")+
+      t("</nav></div><p class='footer-note'>Euro Macro Risk · un outil de l0g · sources publiques, dates et limites visibles.<br>Information uniquement, aucun conseil d’investissement. MIT License · révision ", "</nav></div><p class='footer-note'>Euro Macro Risk · an l0g tool · public sources, dates and limitations.<br>For information only. No investment advice. MIT License · revision ")+esc((S.source_sha||'n/a').slice(0,12))+"</p></footer>";
   }
 
   function faqPage(){
     return header()+
-      "<div class='page-heading'><div class='page-intro'><div class='eyebrow'>// l0g · méthode &amp; sources</div><h1 class='title'>Aide / <span class='title-accent'>FAQ</span></h1></div>"+
-      "<div id='snapshot-status' class='status-pill'><span class='status-dot' aria-hidden='true'></span>Collecte · "+esc(S.generated_at)+"</div></div>"+
-      "<div class='help-card'><strong>Objectif.</strong> Euro Macro Risk agrège des séries publiques BCE et Eurostat pour surveiller le régime macro de la zone euro. L'outil ne prédit pas une récession et ne donne pas de conseil d'investissement : il aide à savoir quels canaux lire en premier.</div>"+
+      t("<div class='page-heading'><div class='page-intro'><div class='eyebrow'>// l0g · méthode &amp; sources</div><h1 class='title'>Aide / <span class='title-accent'>FAQ</span></h1></div>", "<div class='page-heading'><div class='page-intro'><div class='eyebrow'>// l0g · method and sources</div><h1 class='title'>Help / <span class='title-accent'>FAQ</span></h1></div>")+
+      t("<div id='snapshot-status' class='status-pill'><span class='status-dot' aria-hidden='true'></span>Collecte · ", "<div id='snapshot-status' class='status-pill'><span class='status-dot' aria-hidden='true'></span>Collected · ")+esc(S.generated_at)+"</div></div>"+
+      t("<div class='help-card'><strong>Objectif.</strong> Euro Macro Risk agrège des séries publiques BCE et Eurostat pour surveiller le régime macro de la zone euro. L'outil ne prédit pas une récession et ne donne pas de conseil d'investissement : il aide à savoir quels canaux lire en premier.</div>", "<div class='help-card'><strong>Purpose.</strong> Euro Macro Risk combines public ECB and Eurostat series to monitor the euro area economy. It highlights where to look first. It offers neither recession forecasts nor investment advice.</div>")+
       "<div class='faq-grid'>"+
-        "<div class='faq-card'><strong>Périmètre</strong> Le dashboard suit la composition courante de la zone euro, soit EA21 depuis le 1er janvier 2026. L'agrégat Eurostat évolutif EA n'est utilisé que lorsque le jeu de données le définit ainsi.</div>"+
-        "<div class='faq-card'><strong>Score 0-100</strong> Le score combine les indicateurs disponibles avec une pondération heuristique fondée sur leur corrélation historique avec l'état de récession CEPR six mois plus tard. Ce n'est pas une validation prospective.</div>"+
-        "<div class='faq-card'><strong>Sources</strong> Les données viennent de sources publiques et gratuites : ECB Data Portal, Eurostat, DG ECFIN pour l'EEI et datation CEPR-EABCN pour les récessions de la zone euro.</div>"+
-        "<div class='faq-card'><strong>Lecture</strong> Le score global compte moins que sa composition : il faut regarder si la tension vient des taux, du souverain, du crédit, de l'activité réelle ou du stress systémique.</div>"+
+        t("<div class='faq-card'><strong>Périmètre</strong> Le dashboard suit la composition courante de la zone euro, soit EA21 depuis le 1er janvier 2026. L'agrégat Eurostat évolutif EA n'est utilisé que lorsque le jeu de données le définit ainsi.</div>", "<div class='faq-card'><strong>Coverage</strong> The dashboard tracks current euro area membership (EA21 since 1 January 2026). It uses Eurostat’s changing-composition EA aggregate only where the dataset specifies it.</div>")+
+        t("<div class='faq-card'><strong>Score 0-100</strong> Le score combine les indicateurs disponibles avec une pondération heuristique fondée sur leur corrélation historique avec l'état de récession CEPR six mois plus tard. Ce n'est pas une validation prospective.</div>", "<div class='faq-card'><strong>Score 0-100</strong> Weights reflect each available indicator’s historical correlation with CEPR recession status six months later. The method has no prospective validation.</div>")+
+        t("<div class='faq-card'><strong>Sources</strong> Les données viennent de sources publiques et gratuites : ECB Data Portal, Eurostat, DG ECFIN pour l'EEI et datation CEPR-EABCN pour les récessions de la zone euro.</div>", "<div class='faq-card'><strong>Sources</strong> Public sources include the ECB Data Portal, Eurostat, DG ECFIN for employment expectations and CEPR-EABCN for euro area recession dates.</div>")+
+        t("<div class='faq-card'><strong>Lecture</strong> Le score global compte moins que sa composition : il faut regarder si la tension vient des taux, du souverain, du crédit, de l'activité réelle ou du stress systémique.</div>", "<div class='faq-card'><strong>Reading the score</strong> Look beneath the total to see whether pressure comes from interest rates, sovereign debt, credit, real activity or systemic stress.</div>")+
       "</div>"+
-      "<details open><summary>Que mesure exactement le radar ?</summary><div class='body'>Chaque série est comparée à son régime récent via un z-score orienté risque. Une valeur élevée n'est pas toujours un risque : certaines séries deviennent risquées quand elles baissent, comme la pente de courbe ou la monnaie réelle.</div></details>"+
-      "<details><summary>Pourquoi remplacer le PMI ?</summary><div class='body'>Le PMI est propriétaire. Le dashboard utilise donc l'ESI et d'autres séries Eurostat ou BCE qui sont publiques, vérifiables et réutilisables sans clé.</div></details>"+
-      "<details><summary>Comment lire les couleurs ?</summary><div class='body'>Vert signifie zone normale, jaune tension et rouge alerte, selon l'écart à la moyenne mobile 5 ans dans le sens du risque. La couleur est un signal de tri, pas une conclusion macro définitive.</div></details>"+
-      "<details><summary>Quelles limites garder en tête ?</summary><div class='body'>Certaines séries sont révisées, publiées avec retard ou indisponibles temporairement. Le diagnostic liste les séries ignorées afin de garder une lecture transparente.</div></details>"+
+      t("<details open><summary>Que mesure exactement le radar ?</summary><div class='body'>Chaque série est comparée à son régime récent via un z-score orienté risque. Une valeur élevée n'est pas toujours un risque : certaines séries deviennent risquées quand elles baissent, comme la pente de courbe ou la monnaie réelle.</div></details>", "<details open><summary>How does the radar measure risk?</summary><div class='body'>Each risk-adjusted z-score compares a series with its recent history. For measures such as the yield curve slope or real money balances, a fall indicates greater risk.</div></details>")+
+      t("<details><summary>Pourquoi remplacer le PMI ?</summary><div class='body'>Le PMI est propriétaire. Le dashboard utilise donc l'ESI et d'autres séries Eurostat ou BCE qui sont publiques, vérifiables et réutilisables sans clé.</div></details>", "<details><summary>Why use an alternative to PMI?</summary><div class='body'>PMI is proprietary. The ESI and other Eurostat and ECB series are public, verifiable and accessible without an API key.</div></details>")+
+      t("<details><summary>Comment lire les couleurs ?</summary><div class='body'>Vert signifie zone normale, jaune tension et rouge alerte, selon l'écart à la moyenne mobile 5 ans dans le sens du risque. La couleur est un signal de tri, pas une conclusion macro définitive.</div></details>", "<details><summary>How do the colours work?</summary><div class='body'>Green means normal, yellow elevated and red alert. Colours reflect deviations from the five-year moving average in the direction of risk. They help prioritise further analysis.</div></details>")+
+      t("<details><summary>Quelles limites garder en tête ?</summary><div class='body'>Certaines séries sont révisées, publiées avec retard ou indisponibles temporairement. Le diagnostic liste les séries ignorées afin de garder une lecture transparente.</div></details>", "<details><summary>Which limitations matter?</summary><div class='body'>Some data are revised, delayed or temporarily unavailable. The diagnostics list excluded series.</div></details>")+
       footer();
   }
 
@@ -264,94 +333,94 @@
   const c=S.counts, r=S.regime;
   const regimeColor = scoreColor(S.global_score);
   let html = header()+
-    "<div class='page-heading'><div class='page-intro'><div class='eyebrow'>// l0g · radar macro · zone euro</div>"+
+    t("<div class='page-heading'><div class='page-intro'><div class='eyebrow'>// l0g · radar macro · zone euro</div>", "<div class='page-heading'><div class='page-intro'><div class='eyebrow'>// l0g · macro monitor · euro area</div>")+
     "<h1 class='title'>Euro Macro <span class='title-accent'>Risk</span></h1>"+
-    "<p class='intro'>Suivre les tensions de la zone euro, des taux à l’activité réelle. Chaque indicateur garde sa date et son lien vers la source.</p>"+
-    "<div class='sub'>"+esc(S.scope||'Zone euro · composition courante')+" · "+c.total+" indicateurs · BCE / Eurostat / DG ECFIN · récessions CEPR</div></div>"+
-    "<div id='snapshot-status' class='status-pill'><span class='status-dot' aria-hidden='true'></span>Collecte · "+esc(S.generated_at)+"</div></div>"+
+    t("<p class='intro'>Suivre les tensions de la zone euro, des taux à l’activité réelle. Chaque indicateur garde sa date et son lien vers la source.</p>", "<p class='intro'>Track euro area stress from interest rates to real activity. Each reading includes a date and source link.</p>")+
+    "<div class='sub'>"+esc(label(S.scope||'Zone euro · composition courante'))+" · "+c.total+t(" indicateurs · BCE / Eurostat / DG ECFIN · récessions CEPR</div></div>", " indicators · ECB / Eurostat / DG ECFIN · CEPR recessions</div></div>")+
+    t("<div id='snapshot-status' class='status-pill'><span class='status-dot' aria-hidden='true'></span>Collecte · ", "<div id='snapshot-status' class='status-pill'><span class='status-dot' aria-hidden='true'></span>Collected · ")+esc(S.generated_at)+"</div></div>"+
     "<div class='hero'>"+
-      "<div class='stat' style='border-top-color:"+regimeColor+"'><div class='lab'>Score de risque global</div>"+
+      "<div class='stat' style='border-top-color:"+regimeColor+t("'><div class='lab'>Score de risque global</div>", "'><div class='lab'>Overall risk score</div>")+
         "<div class='big' style='color:"+regimeColor+"'>"+fmt(S.global_score)+"<small>/100</small></div></div>"+
-      "<div class='stat' style='border-top-color:"+regimeColor+"'><div class='lab'>Régime macro</div>"+
+      "<div class='stat' style='border-top-color:"+regimeColor+t("'><div class='lab'>Régime macro</div>", "'><div class='lab'>Economic conditions</div>")+
         "<span class='pill' style='background:"+regimeColor+"22;color:"+regimeColor+";border:1px solid "+regimeColor+"55'>"+
-        esc(r.label)+"</span></div>"+
-      "<div class='stat' style='border-top-color:"+(S.ciss?statusColor(S.ciss.status):'var(--faint)')+"'><div class='lab'>New CISS · stress systémique BCE</div>"+
-        (S.ciss?("<div class='big' style='color:"+statusColor(S.ciss.status)+"'>"+fmt(S.ciss.value)+"</div><div class='reading-status' style='color:"+statusColor(S.ciss.status)+"'>"+statusLabel(S.ciss.status)+"</div>"):"<div class='muted'>n/d</div>")+"</div>"+
-      "<div class='stat' style='border-top-color:var(--teal)'><div class='lab'>État des "+c.total+" indicateurs</div>"+
-        "<div class='dots'><span><b style='color:var(--ok)'>"+c.ok+"</b> normaux</span><span><b style='color:var(--warn)'>"+c.warn+"</b> en tension</span><span><b style='color:var(--dang)'>"+c.dang+"</b> en alerte</span></div></div>"+
+        esc(label(r.label))+"</span></div>"+
+      "<div class='stat' style='border-top-color:"+(S.ciss?statusColor(S.ciss.status):'var(--faint)')+t("'><div class='lab'>New CISS · stress systémique BCE</div>", "'><div class='lab'>New CISS · ECB systemic stress</div>")+
+        (S.ciss?("<div class='big' style='color:"+statusColor(S.ciss.status)+"'>"+fmt(S.ciss.value)+"</div><div class='reading-status' style='color:"+statusColor(S.ciss.status)+"'>"+statusLabel(S.ciss.status)+"</div>"):t("<div class='muted'>n/d</div>", "<div class='muted'>n/a</div>"))+"</div>"+
+      t("<div class='stat' style='border-top-color:var(--teal)'><div class='lab'>État des ", "<div class='stat' style='border-top-color:var(--teal)'><div class='lab'>Status of ")+c.total+t(" indicateurs</div>", " indicators</div>")+
+        "<div class='dots'><span><b style='color:var(--ok)'>"+c.ok+t("</b> normaux</span><span><b style='color:var(--warn)'>", "</b> normal</span><span><b style='color:var(--warn)'>")+c.warn+t("</b> en tension</span><span><b style='color:var(--dang)'>", "</b> elevated</span><span><b style='color:var(--dang)'>")+c.dang+t("</b> en alerte</span></div></div>", "</b> on alert</span></div></div>")+
     "</div>";
 
   if(S.quality && S.quality.status!=='ok'){
-    html += "<div class='quality-banner'>Données dégradées : "+S.quality.active+"/"+S.quality.expected+
-      " indicateurs actifs. Les séries absentes ou périmées sont exclues du score et détaillées dans le diagnostic.</div>";
+    html += t("<div class='quality-banner'>Données dégradées : ", "<div class='quality-banner'>Reduced data coverage · ")+S.quality.active+"/"+S.quality.expected+
+      t(" indicateurs actifs. Les séries absentes ou périmées sont exclues du score et détaillées dans le diagnostic.</div>", " active indicators. The score excludes missing or stale series. See diagnostics for details.</div>");
   }
 
   // ---------- LÉGENDE ----------
   html +=
-    "<details><summary>Comment lire ce tableau de bord</summary><div class='body'>"+
-    "<b>Score global 0-100</b> : agrégation à pondération heuristique (corrélation historique "+
-    "avec l'état de récession CEPR à +6 mois, sans validation hors échantillon). 🟩 &lt;45 Risk-On · ⬜ 45-55 Neutre · 🟧 55-70 Prudence · 🟥 &gt;70 Stress.<br>"+
-    "<b>Couleur d'un indicateur</b> = z-score signé (écart à sa moyenne 5 ans, orienté risque) : "+
-    "🟢 normal · 🟡 tension (|z|≥1) · 🔴 alerte (|z|≥2). <code>z</code> = z-score · <code>1A</code> = variation calendaire sur 1 an, en points pour les taux et en % pour les niveaux de marché.<br>"+
-    "<b>Signaux avancés</b> = indicateurs qui précèdent le cycle (pente de courbe, M1 réel, M3, "+
-    "anticipations d'emploi). Le PMI étant propriétaire, on utilise l'ESI (Commission/Eurostat).<br>"+
-    "<span class='muted'>Sources publiques BCE + Eurostat · CISS © BCE · récessions CEPR-EABCN.</span>"+
+    t("<details><summary>Comment lire ce tableau de bord</summary><div class='body'>", "<details><summary>Reading the dashboard</summary><div class='body'>")+
+    t("<b>Score global 0-100</b> : agrégation à pondération heuristique (corrélation historique ", "<b>Overall score, 0 to 100</b> · weights reflect historical correlation ")+
+    t("avec l'état de récession CEPR à +6 mois, sans validation hors échantillon). 🟩 &lt;45 Risk-On · ⬜ 45-55 Neutre · 🟧 55-70 Prudence · 🟥 &gt;70 Stress.<br>", "with CEPR recession status six months later. No out-of-sample validation. 🟩 &lt;45 Risk-On · ⬜ 45-55 Neutral · 🟧 55-70 Caution · 🟥 &gt;70 Stress.<br>")+
+    t("<b>Couleur d'un indicateur</b> = z-score signé (écart à sa moyenne 5 ans, orienté risque) : ", "<b>Indicator colour</b> · signed z-score relative to the five-year mean, oriented towards risk. ")+
+    t("🟢 normal · 🟡 tension (|z|≥1) · 🔴 alerte (|z|≥2). <code>z</code> = z-score · <code>1A</code> = variation calendaire sur 1 an, en points pour les taux et en % pour les niveaux de marché.<br>", "🟢 normal · 🟡 elevated (|z|≥1) · 🔴 alert (|z|≥2). <code>z</code> = z-score · <code>1Y</code> = one-year change in points for rates and percent for market levels.<br>")+
+    t("<b>Signaux avancés</b> = indicateurs qui précèdent le cycle (pente de courbe, M1 réel, M3, ", "<b>Leading indicators</b> lead the cycle (yield curve slope, real M1, M3, ")+
+    t("anticipations d'emploi). Le PMI étant propriétaire, on utilise l'ESI (Commission/Eurostat).<br>", "employment expectations). The ESI replaces proprietary PMI data.<br>")+
+    t("<span class='muted'>Sources publiques BCE + Eurostat · CISS © BCE · récessions CEPR-EABCN.</span>", "<span class='muted'>Public data from the ECB and Eurostat · CISS © ECB · CEPR-EABCN recession dates.</span>")+
     "</div></details>";
 
   // ---------- ALERTES ----------
-  html += "<section class='alert-card'><div class='sec'><span class='ic' aria-hidden='true'>//</span><h2 class='nm'>Signaux d'alerte</h2><span class='ln'></span></div>";
+  html += t("<section class='alert-card'><div class='sec'><span class='ic' aria-hidden='true'>//</span><h2 class='nm'>Signaux d'alerte</h2><span class='ln'></span></div>", "<section class='alert-card'><div class='sec'><span class='ic' aria-hidden='true'>//</span><h2 class='nm'>Alerts</h2><span class='ln'></span></div>");
   if(S.alerts && S.alerts.length){
     html += "<div class='alerts'>";
     S.alerts.forEach(a=>{
       const color = statusColor(a.status);
       html += "<div class='al' style='--c:"+color+"'><span class='status-dot' style='background:"+color+"' aria-hidden='true'></span>"+
-        "<span class='an'>"+esc(a.name)+"</span>"+
+        "<span class='an'>"+esc(label(a.name))+"</span>"+
         "<span class='av' style='color:"+color+"'>"+fmt(a.value)+" · z"+sgn(a.z)+"</span></div>";
     });
     html += "</div>";
   } else {
-    html += "<div class='ok-banner'>✓ Aucun signal d'alerte : tous les indicateurs sont dans leur zone normale.</div>";
+    html += t("<div class='ok-banner'>✓ Aucun signal d'alerte : tous les indicateurs sont dans leur zone normale.</div>", "<div class='ok-banner'>✓ All indicators are in their normal range.</div>");
   }
   html += "</section>";
 
   // ---------- HISTORIQUE ----------
-  html += "<details><summary>Score composite historique vs récessions (CEPR)</summary><div class='body'>"+
-          "<div class='chart-shell'>"+histChart()+"</div><div class='muted'>Zones rouges = récessions CEPR. Un score &gt;55 avant/pendant "+
-          "ces zones fournit une lecture rétrospective, pas une validation prospective.</div></div></details>";
+  html += t("<details><summary>Score composite historique vs récessions (CEPR)</summary><div class='body'>", "<details><summary>Historical composite score and CEPR recessions</summary><div class='body'>")+
+          "<div class='chart-shell'>"+histChart()+t("</div><div class='muted'>Zones rouges = récessions CEPR. Un score &gt;55 avant/pendant ", "</div><div class='muted'>Red shading marks CEPR recessions. A score above 55 before or during ")+
+          t("ces zones fournit une lecture rétrospective, pas une validation prospective.</div></div></details>", "these periods describes historical behaviour only.</div></div></details>");
 
   // ---------- FAMILLES ----------
   S.families.forEach(f=>{
     const familyColor = scoreColor(f.score);
-    html += "<section class='family-card'><div class='sec'><span class='ic' aria-hidden='true'>//</span><h2 class='nm'>"+esc(f.label)+
+    html += "<section class='family-card'><div class='sec'><span class='ic' aria-hidden='true'>//</span><h2 class='nm'>"+esc(label(f.label))+
       "</h2><span class='ln'></span><span class='bd' style='background:"+familyColor+"22;color:"+familyColor+
       "'>"+fmt(f.score)+"</span></div><div class='grid'>";
     f.indicators.forEach(d=>{
       const tileColor = statusColor(d.status);
       let mt = (d.z!==null? "<b style='color:"+tileColor+"'>z "+sgn(d.z)+"</b>":"");
-      if(d.mom_1y!==null) mt += " · 1A "+sgn(d.mom_1y,1)+esc(d.mom_unit||'');
+      if(d.mom_1y!==null) mt += t(" · 1A ", " · 1Y ")+sgn(d.mom_1y,1)+esc(label(d.mom_unit||''));
       html += "<div class='tile' style='--c:"+tileColor+"'>"+
-        "<div class='nm'><span class='d'></span>"+esc(d.name)+"</div>"+
-        "<div class='vl'>"+fmt(d.value)+(d.unit?"<u>"+esc(d.unit)+"</u>":"")+"</div>"+
+        "<div class='nm'><span class='d'></span>"+esc(label(d.name))+"</div>"+
+        "<div class='vl'>"+fmt(d.value)+(d.unit?"<u>"+esc(label(d.unit))+"</u>":"")+"</div>"+
         "<div class='mt'>"+mt+"</div>"+
         sparkSVG(d.spark,tileColor)+
-        "<div class='asof'><span>au "+esc(d.as_of||'n/a')+"</span><a href='"+esc(d.source_url||'#')+"' target='_blank' rel='noopener'>source</a></div></div>";
+        t("<div class='asof'><span>au ", "<div class='asof'><span>as of ")+esc(d.as_of||'n/a')+"</span><a href='"+esc(d.source_url||'#')+"' target='_blank' rel='noopener'>source</a></div></div>";
     });
     html += "</div></section>";
   });
 
   // ---------- DIAGNOSTIC ----------
-  let diag = "<b>Indicateurs actifs :</b> "+c.total+" affichés sur "+
-    ((S.quality&&S.quality.expected)||S.catalog_total)+" attendus<br>"+
-    "<b>Périmètre :</b> "+esc(S.scope||'n/a')+"<br>"+
-    "<b>Révision source :</b> <code>"+esc(S.source_sha||'n/a')+"</code><br>";
+  let diag = t("<b>Indicateurs actifs :</b> ", "<b>Active indicators</b> ")+c.total+t(" affichés sur ", " shown of ")+
+    ((S.quality&&S.quality.expected)||S.catalog_total)+t(" attendus<br>", " expected<br>")+
+    t("<b>Périmètre :</b> ", "<b>Coverage :</b> ")+esc(label(S.scope||'n/a'))+"<br>"+
+    t("<b>Révision source :</b> <code>", "<b>Source revision</b> <code>")+esc(S.source_sha||'n/a')+"</code><br>";
   const errs = S.errors||{};
   const errSources = S.error_sources||{};
   const ek = Object.keys(errs);
-  if(ek.length){ diag += "<b>Séries ignorées :</b><br>"; ek.forEach(k=>diag+="• <code>"+esc(k)+"</code> : "+esc(errs[k])+
+  if(ek.length){ diag += t("<b>Séries ignorées :</b><br>", "<b>Excluded series</b><br>"); ek.forEach(k=>diag+="• <code>"+esc(k)+"</code> : "+esc(errs[k])+
     (errSources[k]?" · <a href='"+esc(errSources[k])+"' target='_blank' rel='noopener'>source</a>":"")+"<br>"); }
-  else { diag += "<span style='color:#5eead4'>Toutes les séries du catalogue ont été récupérées.</span><br>"; }
-  diag += "<span class='muted'>© European Central Bank (ECB Data Portal), Eurostat &amp; DG ECFIN · CISS © ECB · récessions CEPR-EABCN.</span>";
-  html += "<details><summary>Diagnostic des sources</summary><div class='body'>"+diag+"</div></details>";
+  else { diag += t("<span style='color:#5eead4'>Toutes les séries du catalogue ont été récupérées.</span><br>", "<span style='color:#5eead4'>All series were retrieved.</span><br>"); }
+  diag += t("<span class='muted'>© European Central Bank (ECB Data Portal), Eurostat &amp; DG ECFIN · CISS © ECB · récessions CEPR-EABCN.</span>", "<span class='muted'>© European Central Bank (ECB Data Portal), Eurostat &amp; DG ECFIN · CISS © ECB · CEPR-EABCN recessions.</span>");
+  html += t("<details><summary>Diagnostic des sources</summary><div class='body'>", "<details><summary>Source diagnostics</summary><div class='body'>")+diag+"</div></details>";
   html += footer();
 
   app.innerHTML = html;
@@ -361,7 +430,7 @@
   function sgn(v,dec){ if(v===null||v===undefined) return 'n/a';
     dec = (dec===undefined?2:dec); return (v>=0?'+':'')+v.toFixed(dec); }
   function statusColor(s){ return {ok:'#5eead4',warning:'#f5b13d',danger:'#ff4d87'}[s]||'#8b909b'; }
-  function statusLabel(s){ return {ok:'Normal',warning:'Tension',danger:'Alerte'}[s]||'Indisponible'; }
+  function statusLabel(s){ return label({ok:'Normal',warning:'Tension',danger:'Alerte'}[s]||'Indisponible'); }
   function scoreColor(score){
     if(score === null || score === undefined || Number.isNaN(score)) return '#8b909b';
     if(score >= 70) return '#ff4d87';
@@ -370,14 +439,14 @@
     return '#5eead4';
   }
   function histChart(){
-    const H=S.history; if(!H||H.length<12) return "<span class='muted'>Historique insuffisant.</span>";
+    const H=S.history; if(!H||H.length<12) return t("<span class='muted'>Historique insuffisant.</span>", "<span class='muted'>Insufficient history.</span>");
     const W=1000,Ht=240,pad=4;
     const ym = H.map(p=>p[0]);
     const idxOf = d => { const k=d.slice(0,7); let b=0,bd=1e9;
       ym.forEach((m,i)=>{const diff=Math.abs(monthNum(m)-monthNum(k)); if(diff<bd){bd=diff;b=i;}}); return b; };
     const x = i => pad + (i/(H.length-1))*(W-2*pad);
     const y = v => Ht-pad - (v/100)*(Ht-2*pad);
-    let svg = "<svg viewBox='0 0 "+W+" "+Ht+"' preserveAspectRatio='none' style='width:100%;height:auto;background:var(--panel);border-radius:6px' role='img' aria-label='Historique du score composite et périodes de récession CEPR'>";
+    let svg = "<svg viewBox='0 0 "+W+" "+Ht+t("' preserveAspectRatio='none' style='width:100%;height:auto;background:var(--panel);border-radius:6px' role='img' aria-label='Historique du score composite et périodes de récession CEPR'>", "' preserveAspectRatio='none' style='width:100%;height:auto;background:var(--panel);border-radius:6px' role='img' aria-label='Composite score and CEPR recessions'>");
     // recession bands
     (S.recessions||[]).forEach(p=>{
       const x0=x(idxOf(p[0])), x1=x(idxOf(p[1]));

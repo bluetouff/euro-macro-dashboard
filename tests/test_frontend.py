@@ -68,6 +68,15 @@ process.stdout.write(JSON.stringify({
         )
         return json.loads(result.stdout)
 
+    def test_english_radar_and_faq_retain_freshness(self):
+        for view in ("?lang=en", "?view=faq&lang=en"):
+            result = self.render(hours=37, view=view)
+            self.assertIn("Stale snapshot", result["message"])
+            self.assertIn("Français", result["html"])
+            self.assertIn("lang=en", result["html"])
+            self.assertNotIn("Périmètre", result["html"])
+        self.assertIn("Overall risk score", self.render(view="?lang=en")["html"])
+
     def test_fresh_and_degraded_collection_status(self):
         self.assertFalse(self.render(hours=26)["warning"])
         self.assertTrue(self.render(hours=1)["hidden"])
