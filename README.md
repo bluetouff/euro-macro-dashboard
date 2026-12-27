@@ -32,9 +32,9 @@ Ce projet récupère une trentaine d'indicateurs économiques de la zone euro (t
 Uniquement des **sources officielles publiques, sans clé d'accès** :
 - **BCE** (ECB Data Portal) : taux directeurs, €STR, CISS (indice de stress de la BCE), rendements souverains, monnaie, crédit, chômage…
 - **Eurostat** : inflation HICP, production industrielle, ventes de détail, confiance, sentiment économique (ESI)…
-- **Commission européenne, DG ECFIN** : anticipations d'emploi (EEI), via
-  [BCS_MAIN_INDICATORS](https://webgate.ec.europa.eu/ecfin/redisstat/databrowser/view/BCS_MAIN_INDICATORS/default/table).
-  La série utilise l'agrégat zone euro `EA` publié par la Commission.
+- **Commission européenne, DG ECFIN** : anticipations d'emploi (EEI), diffusées
+  par Eurostat dans le [jeu mensuel complet `ei_bsee_m_r2`](https://ec.europa.eu/eurostat/databrowser/view/ei_bsee_m_r2/default/table),
+  pour la zone euro à 21 (`EA21`) en données désaisonnalisées.
 
 Les filtres doivent correspondre exactement aux dimensions de la réponse. Une
 série absente ne peut jamais être remplacée par la première série disponible.
@@ -102,8 +102,9 @@ This project pulls ~30 euro-area economic indicators (interest rates, inflation,
 Only **official, public, key-free sources**:
 - **ECB** (ECB Data Portal): policy rates, €STR, CISS (the ECB's own systemic-stress index), sovereign yields, money, credit, unemployment…
 - **Eurostat**: HICP inflation, industrial production, retail sales, confidence, Economic Sentiment Indicator (ESI)…
-- **European Commission, DG ECFIN**: Employment Expectations Indicator (EEI),
-  from `BCS_MAIN_INDICATORS`, using the Commission's `EA` euro-area aggregate.
+- **European Commission, DG ECFIN**: seasonally adjusted Employment Expectations
+  Indicator (EEI) for the 21-country euro area (`EA21`), distributed by Eurostat
+  in the [full monthly dataset `ei_bsee_m_r2`](https://ec.europa.eu/eurostat/databrowser/view/ei_bsee_m_r2/default/table).
 
 Source filters are matched exactly. Missing series are never substituted with
 the first available series. Corrected EEI, retail and house-price codes require

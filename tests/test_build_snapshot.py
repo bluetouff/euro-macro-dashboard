@@ -4,6 +4,7 @@ import io
 from contextlib import redirect_stderr, redirect_stdout
 from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
 from build_snapshot import _generated_at, _source_url, build
 from catalog import SERIES_CATALOG
@@ -20,10 +21,13 @@ class GeneratedAtContractTest(unittest.TestCase):
         self.assertLess(abs(datetime.now(timezone.utc) - parsed), timedelta(seconds=2))
 
     def test_eei_provenance_points_to_exact_commission_series(self):
-        url = _source_url(SERIES_CATALOG["avances"]["EEI"])
-        self.assertTrue(url.startswith("https://webgate.ec.europa.eu/ecfin/redisstat/"))
-        self.assertIn("INDICATOR=EEI", url)
-        self.assertIn("REF_AREA=EA", url)
+        url = urlsplit(_source_url(SERIES_CATALOG["avances"]["EEI"]))
+        self.assertEqual(url.netloc, "ec.europa.eu")
+        self.assertTrue(url.path.endswith("/data/ei_bsee_m_r2"))
+        self.assertEqual(parse_qs(url.query), {
+            "format": ["JSON"], "lang": ["EN"], "geo": ["EA21"],
+            "freq": ["M"], "unit": ["INX"], "s_adj": ["SA"], "indic": ["BS-EEI-I"],
+        })
 
     @patch("build_snapshot._atomic_write")
     @patch("build_snapshot._source_revision", return_value="worktree")

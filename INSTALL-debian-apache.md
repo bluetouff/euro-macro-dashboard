@@ -101,7 +101,7 @@ le SHA attendu. Le script publie `index.html`, `snapshot.js` et `snapshot.json`.
 ou la promotion échoue, il ne remplace pas le lot public valide.
 
 > **Pare-feu / proxy** : la machine doit pouvoir joindre en sortie HTTPS (443)
-> `data-api.ecb.europa.eu`, `ec.europa.eu` et `webgate.ec.europa.eu` (EEI DG ECFIN).
+> `data-api.ecb.europa.eu` et `ec.europa.eu` (dont l’EEI de DG ECFIN diffusé par Eurostat).
 > Aucun port entrant n'est requis pour le build.
 
 ---

@@ -26,11 +26,10 @@ class CatalogContractTest(unittest.TestCase):
 
     def test_eei_uses_the_commission_employment_indicator(self):
         meta = SERIES_CATALOG["avances"]["EEI"]
-        self.assertEqual(meta["source"], "ecfin")
-        self.assertEqual(meta["dataset"], "BCS_MAIN_INDICATORS")
+        self.assertEqual(meta["source"], "eurostat")
+        self.assertEqual(meta["dataset"], "ei_bsee_m_r2")
         self.assertEqual(meta["filters"], {
-            "REF_AREA": "EA", "ACTIVITY": "TOT", "INDICATOR": "EEI",
-            "SEASONAL_ADJUST": "S", "FREQ": "M",
+            "geo": "EA21", "freq": "M", "unit": "INX", "s_adj": "SA", "indic": "BS-EEI-I",
         })
 
     def test_retail_and_house_prices_use_exact_units(self):
