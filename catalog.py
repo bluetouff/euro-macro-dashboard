@@ -127,11 +127,11 @@ SERIES_CATALOG = {
         "SLOPE":     {"name": "Pente courbe 10Y−3M", "source": "computed",
                       "compute": ("DE10Y", "EURIBOR3M"), "scale": 100.0, "freq": "M",
                       "direction": "down", "unit": "pb"},
-        # DG ECFIN publie l'EEI pour son agrégat EA, pas dans ei_bssi_m_r2.
-        "EEI":       {"name": "Anticipations d'emploi (EEI)", "source": "ecfin",
-                      "dataset": "BCS_MAIN_INDICATORS",
-                      "filters": {"REF_AREA": "EA", "ACTIVITY": "TOT", "INDICATOR": "EEI",
-                                  "SEASONAL_ADJUST": "S", "FREQ": "M"},
+        # Jeu complet EEI de la DG ECFIN diffusé par Eurostat.
+        "EEI":       {"name": "Anticipations d'emploi (EEI)", "source": "eurostat",
+                      "dataset": "ei_bsee_m_r2",
+                      "filters": {"geo": "EA21", "freq": "M", "unit": "INX",
+                                  "s_adj": "SA", "indic": "BS-EEI-I"},
                       "freq": "M", "direction": "down", "unit": "idx"},
     },
 
